@@ -1,5 +1,17 @@
 from fastapi import FastAPI, HTTPException
-from employee_db import get_all_employees, get_employee_by_id
+from pydantic import BaseModel
+from employee_db import (
+    get_all_employees,
+    get_employee_by_id,
+    add_employee
+)
+
+
+class EmployeeCreate(BaseModel):
+    emp_id: int
+    name: str
+    salary: int
+
 
 app = FastAPI()
 
@@ -7,6 +19,7 @@ app = FastAPI()
 @app.get("/")
 def home():
     return {"message": "Welcome to Himaxi's Employee Management API"}
+
 
 @app.get("/employees")
 def read_employees():
@@ -40,4 +53,27 @@ def read_employee(emp_id: int):
         "emp_id": employee[0],
         "name": employee[1],
         "salary": employee[2]
+    }
+
+
+@app.post("/employees", status_code=201)
+def create_employee(employee: EmployeeCreate):
+
+    existing_employee = get_employee_by_id(employee.emp_id)
+
+    if existing_employee is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Employee ID already exists"
+        )
+
+    add_employee(
+        employee.emp_id,
+        employee.name,
+        employee.salary
+    )
+
+    return {
+        "message": "Employee added successfully",
+        "employee": employee
     }
