@@ -1,0 +1,58 @@
+import sqlite3
+
+def add_employee(emp_id, name, salary):
+    conn = sqlite3.connect("employees.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO employees (emp_id, name, salary)
+        VALUES (?, ?, ?)
+    """, (emp_id, name, salary))
+
+    conn.commit()
+    conn.close()
+
+#add_employee(107, "Neha", 65000)
+
+print("Employee added successfully!")
+
+def get_all_employees():
+    conn = sqlite3.connect("employees.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM employees")
+
+    employees = cursor.fetchall()
+
+    conn.close()
+
+    return employees
+
+print("All Employees:")
+
+employees = get_all_employees()
+
+for employee in employees:
+    print(employee)
+
+def get_employee_by_id(emp_id):
+    conn = sqlite3.connect("employees.db")
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM employees WHERE emp_id = ?",
+        (emp_id,)
+    )
+
+    employee = cursor.fetchone()
+
+    conn.close()
+
+    return employee
+
+employee = get_employee_by_id(107)
+
+if employee:
+    print("Employee Found:", employee)
+else:
+    print("Employee not found!")
