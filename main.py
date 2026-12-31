@@ -3,7 +3,8 @@ from pydantic import BaseModel
 from employee_db import (
     get_all_employees,
     get_employee_by_id,
-    add_employee
+    add_employee,
+    update_employee
 )
 
 
@@ -12,6 +13,10 @@ class EmployeeCreate(BaseModel):
     name: str
     salary: int
 
+
+class EmployeeUpdate(BaseModel):
+    name: str
+    salary: int
 
 app = FastAPI()
 
@@ -76,4 +81,31 @@ def create_employee(employee: EmployeeCreate):
     return {
         "message": "Employee added successfully",
         "employee": employee
+    }
+
+
+@app.put("/employees/{emp_id}")
+def update_employee_details(emp_id: int, employee: EmployeeUpdate):
+
+    existing_employee = get_employee_by_id(emp_id)
+
+    if existing_employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    update_employee(
+        emp_id,
+        employee.name,
+        employee.salary
+    )
+
+    return {
+        "message": "Employee updated successfully",
+        "employee": {
+            "emp_id": emp_id,
+            "name": employee.name,
+            "salary": employee.salary
+        }
     }

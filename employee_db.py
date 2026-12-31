@@ -56,3 +56,17 @@ if employee:
     print("Employee Found:", employee)
 else:
     print("Employee not found!")
+
+def update_employee(emp_id, name, salary):
+    conn = sqlite3.connect("employees.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE employees
+        SET name = ?, salary = ?
+        WHERE emp_id = ?
+    """, (name, salary, emp_id))
+
+    conn.commit()
+    
+    conn.close()
