@@ -68,5 +68,22 @@ def update_employee(emp_id, name, salary):
     """, (name, salary, emp_id))
 
     conn.commit()
+
+    conn.close()
+
+def delete_employee(emp_id):
+    conn = sqlite3.connect("employees.db")
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "DELETE FROM employees WHERE emp_id = ?",
+        (emp_id,)
+    )
+
+    deleted_count = cursor.rowcount
+
+    conn.commit()
     
     conn.close()
+
+    return deleted_count

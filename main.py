@@ -4,7 +4,8 @@ from employee_db import (
     get_all_employees,
     get_employee_by_id,
     add_employee,
-    update_employee
+    update_employee,
+    delete_employee
 )
 
 
@@ -108,4 +109,21 @@ def update_employee_details(emp_id: int, employee: EmployeeUpdate):
             "name": employee.name,
             "salary": employee.salary
         }
+    }
+
+
+@app.delete("/employees/{emp_id}")
+def remove_employee(emp_id: int):
+
+    deleted_count = delete_employee(emp_id)
+
+    if deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    return {
+        "message": "Employee deleted successfully",
+        "emp_id": emp_id
     }
