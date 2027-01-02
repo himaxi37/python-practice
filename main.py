@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from app.models import EmployeeCreate, EmployeeUpdate
-from employee_db import (
+from app.database import (
     get_all_employees,
     get_employee_by_id,
     add_employee,
