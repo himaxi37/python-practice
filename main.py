@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from employee_db import (
     get_all_employees,
     get_employee_by_id,
@@ -10,14 +10,14 @@ from employee_db import (
 
 
 class EmployeeCreate(BaseModel):
-    emp_id: int
-    name: str
-    salary: int
+    emp_id: int = Field(gt=0)
+    name: str = Field(min_length=2, max_length=50)
+    salary: int = Field(ge=0)
 
 
 class EmployeeUpdate(BaseModel):
-    name: str
-    salary: int
+    name: str = Field(min_length=2, max_length=50)
+    salary: int = Field(ge=0)
 
 app = FastAPI()
 
@@ -127,3 +127,4 @@ def remove_employee(emp_id: int):
         "message": "Employee deleted successfully",
         "emp_id": emp_id
     }
+
