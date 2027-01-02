@@ -73,11 +73,17 @@ def create_employee(employee: EmployeeCreate):
             detail="Employee ID already exists"
         )
 
-    add_employee(
-        employee.emp_id,
-        employee.name,
-        employee.salary
+    success = add_employee(
+    employee.emp_id,
+    employee.name,
+    employee.salary
     )
+
+    if not success:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save employee. Please try again later."
+        )
 
     return {
         "message": "Employee added successfully",

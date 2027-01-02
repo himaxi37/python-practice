@@ -1,16 +1,30 @@
 import sqlite3
 
 def add_employee(emp_id, name, salary):
-    conn = sqlite3.connect("employees.db")
-    cursor = conn.cursor()
+    conn = None
 
-    cursor.execute("""
-        INSERT INTO employees (emp_id, name, salary)
-        VALUES (?, ?, ?)
-    """, (emp_id, name, salary))
+    try:
+        conn = sqlite3.connect("employees.db")
+        cursor = conn.cursor()
 
-    conn.commit()
-    conn.close()
+        cursor.execute("""
+            INSERT INTO employees (emp_id, name, salary)
+            VALUES (?, ?, ?)
+        """, (emp_id, name, salary))
+
+        conn.commit()
+
+        return True
+
+    except sqlite3.Error:
+        if conn is not None:
+            conn.rollback()
+
+        return False
+
+    finally:
+        if conn is not None:
+            conn.close()
 
 #add_employee(107, "Neha", 65000)
 
